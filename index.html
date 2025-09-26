@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartScheduler</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .time-slot-hover:hover {
+            transform: scale(1.05);
+            transition: all 0.2s ease;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#667eea',
+                        secondary: '#764ba2',
+                        accent: '#4f46e5'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <nav class="bg-white shadow-sm border-b border-gray-200 p-4 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-calendar-alt text-blue-600 text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-gray-800 font-semibold text-lg">SmartScheduler</h1>
+                    <p class="text-gray-600 text-sm">Developed by Rui</p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto p-4 space-y-6">
+        <header class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 animate-fade-in">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-2xl mb-4">
+                    <i class="fas fa-clock text-blue-600 text-2xl"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">选择您的可用时间</h2>
+                <p class="text-gray-600 text-lg">在10月8日 - 10月17日 | 上午9:00 - 晚上10:00时间段内</p>
+                <div class="flex items-center justify-center mt-4 space-x-6 text-sm text-gray-600">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-gray-100 rounded border-2 border-gray-300"></div>
+                        <span>可选时段</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="w-4 h-4 bg-green-500 rounded border-2 border-green-400"></div>
+                        <span>已选时段</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 animate-fade-in">
+            <div class="flex flex-wrap items-center justify-between mb-6 p-4 bg-gray-50 rounded-xl border border-gray-200">
+                <div class="flex items-center space-x-4">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-800" id="selectedCount">0</div>
+                        <div class="text-sm text-gray-600">已选时段</div>
+                    </div>
+                    <div class="w-px h-12 bg-gray-300"></div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-gray-800" id="totalHours">0</div>
+                        <div class="text-sm text-gray-600">总时长(小时)</div>
+                    </div>
+                </div>
+                <button class="flex items-center space-x-2 px-4 py-2 bg-gray-200 rounded-lg text-gray-700 hover:bg-gray-300 transition-colors" onclick="clearAll()">
+                    <i class="fas fa-eraser"></i>
+                    <span class="hidden sm:inline">清空选择</span>
+                </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-gray-200">
+                <div class="flex bg-gray-100 sticky top-0">
+                    <div class="min-w-[100px] w-24 p-3 text-center font-semibold text-gray-700 bg-gray-200 border-r border-gray-300">
+                        <i class="fas fa-clock mr-2"></i>时间
+                    </div>
+                    <div class="flex flex-1">
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周二</div>
+                            <div class="text-xs text-white/70">10/8</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周三</div>
+                            <div class="text-xs text-gray-500">10/9</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周四</div>
+                            <div class="text-xs text-gray-500">10/10</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周五</div>
+                            <div class="text-xs text-gray-500">10/11</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周六</div>
+                            <div class="text-xs text-gray-500">10/12</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周日</div>
+                            <div class="text-xs text-gray-500">10/13</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周一</div>
+                            <div class="text-xs text-gray-500">10/14</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周二</div>
+                            <div class="text-xs text-gray-500">10/15</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700 border-r border-gray-200">
+                            <div>周三</div>
+                            <div class="text-xs text-gray-500">10/16</div>
+                        </div>
+                        <div class="min-w-[80px] flex-1 p-3 text-center font-semibold text-gray-700">
+                            <div>周四</div>
+                            <div class="text-xs text-gray-500">10/17</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="timeGrid" class="bg-white">
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-between mt-8 space-y-4 sm:space-y-0 sm:space-x-4">
+                <div class="flex items-center space-x-4 text-sm text-gray-600">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-info-circle"></i>
+                        <span>点击选择时段，长按拖拽选择连续时间</span>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <button class="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl text-white font-semibold hover:from-green-600 hover:to-emerald-600 transition-all duration-200 shadow-lg hover:shadow-xl transform hover:scale-105" id="submitBtn">
+                        <i class="fas fa-check-circle"></i>
+                        <span>提交选择</span>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4" id="modalOverlay">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden shadow-2xl animate-fade-in">
+            <div class="bg-gradient-to-r from-primary to-secondary p-6 text-white">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-code text-lg"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-xl font-bold">Result</h2>
+                        </div>
+                    </div>
+                    <button class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition-colors" id="closeBtn">
+                        <i class="fas fa-times text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modal Content -->
+            <div class="p-6 space-y-6">
+                <!-- Selection Summary -->
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <i class="fas fa-calendar-check text-primary text-lg"></i>
+                        <h3 class="font-semibold text-gray-800">摘要</h3>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary" id="modalSelectedCount">0</div>
+                            <div class="text-gray-600">时段数量</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-primary" id="modalTotalHours">0</div>
+                            <div class="text-gray-600">总时长</div>
+                        </div>
+                        <div class="text-center col-span-2 sm:col-span-1">
+                            <div class="text-2xl font-bold text-primary" id="modalDateRange">0</div>
+                            <div class="text-gray-600">跨越天数</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center mb-3">
+                        <label class="flex items-center space-x-2 font-semibold text-gray-800">
+                            <i class="fas fa-code"></i>
+                            <span>生成的时间代码</span>
+                        </label>
+                    </div>
+                    <div class="relative">
+                        <textarea id="resultText" readonly class="w-full h-32 p-4 border-2 border-gray-200 rounded-xl bg-gray-50 font-mono text-sm resize-none focus:border-primary focus:outline-none"></textarea>
+                        <button class="absolute top-3 right-3 flex items-center space-x-2 px-3 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors text-sm font-medium" id="copyBtn">
+                            <i class="fas fa-copy"></i>
+                            <span>复制</span>
+                        </button>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">
+                        <i class="fas fa-lightbulb mr-1"></i>
+                        请将上面的代码复制，并粘贴在微信群接龙中。
+                    </p>
+                </div>
+                <div class="flex items-center justify-end pt-4 border-t border-gray-200">
+                    <button class="w-full sm:w-auto px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors font-medium flex items-center" onclick="window.timeSelector && window.timeSelector.copyResult()">
+                        <i class="fas fa-copy mr-2"></i>复制代码
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-300 translate-y-20 opacity-0" id="toast">
+        <div class="bg-gray-800 text-white px-6 py-3 rounded-xl shadow-lg flex items-center space-x-3">
+            <div class="w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
+                <i class="fas fa-check text-sm"></i>
+            </div>
+            <span id="toastText">操作成功</span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
